@@ -53,6 +53,10 @@ The chat function enforces the raw body size when exposed by the runtime and the
 
 Apply `/docs/sql/agent-execution-budget.sql` to the Supabase database before enabling the updated chat function. Its security-definer RPCs reserve and release executions atomically across API instances. Reservations count toward rolling 24-hour per-user and per-household request limits; unfinished reservations stop counting toward concurrency after the configured stale-reservation timeout. Keep the RPCs restricted to `service_role` and configure the limits in server-side Azure application settings.
 
+The defaults are 40 requests per user and 100 requests per household per rolling 24 hours. A request here means one chat execution reserved by the API, not a token: it is counted once regardless of how many prompt or response tokens it uses. These settings do not enforce a household token budget. `AGENT_MAX_OUTPUT_TOKENS` separately caps generated output per model response.
+
+To raise the household request limit, set `AGENT_HOUSEHOLD_DAILY_LIMIT` to the desired positive integer in Azure Static Web Apps **Application settings** (for example, `250`). The per-user limit applies as well, so raise `AGENT_USER_DAILY_LIMIT` too if users should be able to exceed its default of 40. These settings are read by the API at startup; restart or redeploy the app if the new values are not picked up.
+
 ## Operational safeguards
 
 - Per-user rate limiting for chat and MCP tool calls.
