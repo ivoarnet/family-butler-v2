@@ -10,7 +10,7 @@ Family Butler helps households coordinate the people and plans involved in famil
 
 ## Core household and calendar capabilities — implemented
 
-**Family Calendar** is the main module. **Childcare** and **Shared Parenting** (called **Parenting Time** in the current app) are its sub-features, not separate peer modules. Households, members, and contacts are shared foundations. The swipeable left-side module menu contains main modules: **Calendar**, **Shop & Cook**, and **Tasks**. Childcare and Parenting Time remain in Settings, and Reports & exports keeps its existing header shortcut. Existing calendar workflows remain available.
+**Family Calendar** is the main module. **Childcare** and **Shared Parenting** (called **Parenting Time** in the current app) are its sub-features, not separate peer modules. Households, members, and contacts are shared foundations. The swipeable left-side module menu contains main modules: **Calendar**, **Shop & Cook**, **Tasks**, and **Study Planner**. Childcare and Parenting Time remain in Settings, and Reports & exports keeps its existing header shortcut. Existing calendar workflows remain available.
 
 See [Modular architecture and developer guide](modules/ARCHITECTURE.md) for module boundaries, navigation conventions, step-by-step integration, cross-module reads/events, and external-integration guidance.
 
@@ -77,6 +77,12 @@ Tasks can be single, daily, or weekly. Recurring tasks require a due date. The f
 Agent chat can list open tasks, create tasks, and complete a clearly matching open task from a user's reported activity. Agent-created tasks default to one coin and a due date three UTC workdays ahead (weekends skipped) unless the user specifies otherwise; an unspecified assignee defaults to the first household member. After a successful completion, the agent reports the task's recorded coin reward. For upcoming events that imply preparation, the agent checks for duplicate open tasks and asks before creating a suggested task.
 
 Spendable coin balances/payouts and Calendar indicators remain planned and are not shipped. Open-task reads already support inclusive date-range and member filters for later Calendar integration. See [Tasks implementation](modules/ARCHITECTURE.md#tasks-implementation), [task data model](DATA_MODEL.md#tasks), and [migration setup](SUPABASE.md#tasks).
+
+## Study Planner — household tests and printable learning objectives implemented
+
+The Study Planner stores household tests with a subject, learning objectives, and an optional test date. Add the test and objectives before the date is known, then announce the date later by editing the test. **Prepare slips** creates one printable objective sheet for each household member marked as a child in Settings → Members; the slip includes the child's name, subject, test name, date or “to be announced,” and objectives. Tests can be edited and deleted. The API is household-owner authenticated and revisions protect concurrent edits. Agent workflows and student accounts are not implemented.
+
+See [Study Planner data model](DATA_MODEL.md#study-planner) and [migration setup](SUPABASE.md#study-planner).
 
 ## Planned modules
 

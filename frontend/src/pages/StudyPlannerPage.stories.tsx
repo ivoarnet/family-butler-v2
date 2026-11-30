@@ -1,0 +1,94 @@
+import { fn, expect, userEvent, waitFor, within } from "storybook/test";
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { ModuleNavigation } from "../features/app/components/ModuleNavigation";
+import type { FamilyMember } from "../types/family";
+import { StudyPlannerPage } from "./StudyPlannerPage";
+
+const members: FamilyMember[] = [
+  { id: "alex", firstName: "Alex", isChild: true, avatarColor: "#3b82f6", visibleInCalendar: true, order: 0 },
+  { id: "sam", firstName: "Sam", isChild: true, avatarColor: "#f97316", visibleInCalendar: true, order: 1 },
+  { id: "parent", firstName: "Parent", isChild: false, avatarColor: "#10b981", visibleInCalendar: true, order: 2 },
+];
+
+function installMock() {
+  const originalFetch = window.fetch;
+  const originalPrint = window.print;
+  const print = fn();
+  window.print = print;
+  let tests: Array<Record<string, unknown>> = [];
+  window.fetch = async (input, init) => {
+    const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url, window.location.origin);
+    if (!url.pathname.endsWith("/study-planner")) return originalFetch(input, init);
+    const response = (body: unknown, status = 200) =>
+      new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+    const method = init?.method ?? "GET";
+    if (method === "GET") return response({ tests });
+    const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
+    if (method === "POST") tests = [...tests, { ...body, householdId: "demo", revision: 0, createdAt: "2026-11-30T00:00:00Z" }];
+    if (method === "PUT") tests = tests.map((test) => test.id === body.id
+      ? { ...test, ...body, revision: Number(test.revision) + 1 } : test);
+    if (method === "DELETE") tests = tests.filter((test) => test.id !== body.id);
+    return response({ ok: true, id: body.id });
+  };
+  return () => { window.fetch = originalFetch; window.print = originalPrint; };
+}
+
+function StudyPlannerStory() {
+  return <div className="app-shell">
+    <StudyPlannerPage householdId="demo" householdName="The Riverstone household" accessToken="storybook-session"
+      members={members} currentUserLabel="Alex Riverstone" currentUserEmail="alex@example.com"
+      currentUserInitials="AR" currentUserAvatarUrl={null} onOpenAccountSection={fn()}
+      onSignOut={async () => undefined}
+      moduleNavigation={<ModuleNavigation activeId="study-planner" onNavigate={fn()} />} />
+  </div>;
+}
+
+const meta: Meta<typeof StudyPlannerStory> = {
+  title: "Study Planner/Tests and objective slips",
+  component: StudyPlannerStory,
+  parameters: { layout: "fullscreen" },
+  beforeEach: () => installMock(),
+};
+export default meta;
+type Story = StoryObj<typeof StudyPlannerStory>;
+
+export const CreateAnnounceAndPrint: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByText("No study tests yet. Add a test and its learning objectives to get started.");
+    await userEvent.click(canvas.getByRole("button", { name: "Add test" }));
+    const page = within(canvasElement.ownerDocument.body);
+    const dialog = within(await page.findByRole("dialog", { name: "Add study test" }));
+    await userEvent.type(dialog.getByRole("textbox", { name: "Test name" }), "Fractions quiz");
+    await userEvent.type(dialog.getByRole("textbox", { name: "Subject" }), "Math");
+    await userEvent.type(dialog.getByRole("textbox", { name: "Learning objectives (one per line)" }),
+      "Compare fractions\nAdd fractions");
+    await userEvent.click(dialog.getByRole("button", { name: "Save test" }));
+    const testCard = await canvas.findByRole("article", { name: /Fractions quiz/ });
+    await expect(testCard).toHaveTextContent("Test date not announced");
+    await expect(testCard).toHaveTextContent("Compare fractions");
+
+    await userEvent.click(within(testCard).getByRole("button", { name: "Announce test date" }));
+    const edit = within(await page.findByRole("dialog", { name: "Edit study test" }));
+    const dateField = within(edit.getByRole("group", { name: "Test date (optional until announced)" }));
+    await userEvent.click(dateField.getByRole("spinbutton", { name: "Day" }));
+    await userEvent.keyboard("15");
+    await userEvent.click(dateField.getByRole("spinbutton", { name: "Month" }));
+    await userEvent.keyboard("12");
+    await userEvent.click(dateField.getByRole("spinbutton", { name: "Year" }));
+    await userEvent.keyboard("2026");
+    await userEvent.tab();
+    await userEvent.click(edit.getByRole("button", { name: "Save test" }));
+    await waitFor(() => expect(page.queryByRole("dialog", { name: "Edit study test" })).toBeNull());
+    await waitFor(() => expect(testCard).toHaveTextContent(/Test date: December 15, 2026/));
+
+    const announcedCard = await canvas.findByRole("article", { name: "Fractions quiz" });
+    await userEvent.click(within(announcedCard).getByRole("button", { name: "Prepare slips" }));
+    const slips = within(canvas.getByRole("region", { name: "Objective slips" }));
+    await expect(slips.getByRole("article", { name: "Learning objectives for Alex" })).toHaveTextContent("For: Alex");
+    await expect(slips.getByRole("article", { name: "Learning objectives for Sam" })).toHaveTextContent("For: Sam");
+    await expect(slips.queryByRole("article", { name: "Learning objectives for Parent" })).toBeNull();
+    await userEvent.click(slips.getByRole("button", { name: "Print slips" }));
+    await expect(window.print).toHaveBeenCalledOnce();
+  },
+};

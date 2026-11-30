@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added the Study Planner module for household tests, learning objectives, later test-date announcements, and printable per-child objective slips. Apply `docs/sql/study-planner.sql` before deployment; agent workflows remain planned. Updated screenshot: [child objective slips](https://github.com/user-attachments/assets/9b3b6f8e-d06d-47fa-b365-8b866b528a79).
+
 - Changed shared childcare and parenting views from cards to accessible tables, and displayed care dates/times in Swiss format. Updated screenshot: [shared care table](https://github.com/user-attachments/assets/8deecb8e-b904-41a2-b9aa-f3b0e1c52a5c).
 
 - Added sharing for filtered resolved care, with provider-specific default notes and expiry tied to the selected end date. Shared views include only future occurrences in the chosen provider/date range. Updated screenshot: [resolved-care sharing](https://github.com/user-attachments/assets/3492a969-bb27-44cd-b04e-68dfb6212a38).

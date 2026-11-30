@@ -512,6 +512,56 @@ body,
   flex: 1;
 }
 
+.study-planner-slip {
+  break-after: page;
+  page-break-after: always;
+}
+
+.study-planner-slip:last-child {
+  break-after: auto;
+  page-break-after: auto;
+}
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .study-planner-print-sheet,
+  .study-planner-print-sheet * {
+    visibility: visible !important;
+  }
+
+  .study-planner-print-sheet {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: #fff !important;
+    color: #171717 !important;
+    box-shadow: none !important;
+  }
+
+  .study-planner-print-controls {
+    display: none !important;
+  }
+
+  .study-planner-slip {
+    min-height: 250mm;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #fff !important;
+    color: #171717 !important;
+  }
+}
+
 .settings-card {
   padding: 1rem;
 }

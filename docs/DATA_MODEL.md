@@ -31,6 +31,18 @@ Moves, recurrence creation, and coin recording are atomic database commands seri
 
 See [Tasks API and boundaries](modules/ARCHITECTURE.md#tasks-implementation) and [Supabase setup](SUPABASE.md#tasks).
 
+## Study Planner
+
+Study Planner uses `public.household_study_tests` and `/api/households/{householdId}/study-planner`. Apply `docs/sql/study-planner.sql` after the core household schema and child classification.
+
+- A study test belongs to one household and contains a title (1–160 characters), subject (1–80 characters), an optional date-only `testDate`, and 1–30 learning objectives (each 1–300 characters). The test date may remain `null` until it is announced.
+- Objectives are kept in entered order. A revision number protects edits/deletes from stale clients. Households are limited to 500 tests; the command payload is bounded to 16 KB.
+- **Prepare slips** prints one sheet per current household member marked `isChild`; each sheet identifies the child and repeats the test title, subject, test date (or “To be announced”), and every objective. Child classification comes from Settings → Members and is not inferred from role or school details.
+- The authenticated Azure Function verifies household ownership before using a service-role-only transaction. RLS allows owner reads; direct browser writes are revoked. Deleting a household cascades its study tests.
+- Study tests are separate from calendar events and do not create reminders. Agent actions, student logins, completion tracking, and test-result storage are not implemented.
+
+See [Supabase setup](SUPABASE.md#study-planner).
+
 ## Recorded decisions
 
 - Database: Supabase PostgreSQL

@@ -23,6 +23,14 @@ The SWA deployment must include `bring-shopping` inside the API artifact, not on
 
 Metadata/settings and local-list handlers defer SDK loading, so an optional client-loading failure does not prevent them starting. If settings still fail after redeployment, inspect the status/body of the `/api/households/…/groceries/connection` request and API host logs. Do not share authorization headers, credentials, or encrypted payloads. A missing/invalid encryption key disables credential editing but does not itself fail the settings read.
 
+## Study Planner
+
+After the core household schema, `docs/sql/core-access-policy.sql`, and `docs/sql/household-member-details.sql`, run `docs/sql/study-planner.sql` in the Supabase SQL Editor before deploying the API/frontend. The migration adds household-scoped test/objective storage, owner-read RLS, and a service-role-only transactional command with input limits and revision-checked edits/deletes. No new Azure resources, dependencies, secrets, or agent tools are required.
+
+Open **Study Planner** from the module menu, add a test with objectives and leave its date blank, then use **Announce test date** when it is known. Mark household children in Settings → Members, prepare slips, and verify the print preview contains one sheet per child. Confirm reload preserves the test and objectives, and that unauthorized households cannot read or mutate them. Verify `GET /api/health?checks=1` and the authenticated `/api/households/{householdId}/study-planner` endpoint against the configured Supabase instance.
+
+See the [Study Planner model](DATA_MODEL.md#study-planner).
+
 ## Tasks
 
 After the core household schema and `docs/sql/core-access-policy.sql`, run `docs/sql/tasks.sql` in the Supabase SQL Editor before deploying the updated API/frontend. It creates household-scoped task storage and a source-neutral coin-earning ledger, indexes, access policies, and the transactional command used for edits, ordering, recurrence, awards, and leaderboard reads. It also upgrades the task-specific coin ledger if the previous version was applied. No new Azure resources, packages, timers, or secrets are required.

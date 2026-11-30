@@ -3,6 +3,7 @@ const createChildcareProvider = require("./childcare");
 const createParentingTimeProvider = require("./parentingTime");
 const createGroceriesProvider = require("./groceries");
 const createTasksProvider = require("./tasks");
+const createStudyPlannerProvider = require("./studyPlanner");
 const createShareLinksProvider = require("./shareLinks");
 
 const TABLES = {
@@ -264,6 +265,7 @@ module.exports = function createSupabaseProvider() {
     ...createShareLinksProvider(request),
     ...createGroceriesProvider(request),
     ...createTasksProvider(request),
+    ...createStudyPlannerProvider(request),
     async reserveAgentExecution({
       executionId,
       userId,
