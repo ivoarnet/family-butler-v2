@@ -51,6 +51,8 @@ export interface MemberDialogFormState {
   hatchParentingAway: boolean;
   schoolBuilding: string;
   schoolClass: string;
+  schoolRoom: string;
+  schoolSubjects: string;
   avatarColor: MemberAvatarColor;
   visibleInCalendar: boolean;
 }
@@ -68,6 +70,8 @@ interface MemberDialogProps {
   onHatchParentingAwayChange: (value: boolean) => void;
   onSchoolBuildingChange: (value: string) => void;
   onSchoolClassChange: (value: string) => void;
+  onSchoolRoomChange: (value: string) => void;
+  onSchoolSubjectsChange: (value: string) => void;
   onAvatarColorChange: (value: MemberAvatarColor) => void;
   onVisibleInCalendarChange: (value: boolean) => void;
 }
@@ -85,6 +89,8 @@ export function MemberDialog({
   onHatchParentingAwayChange,
   onSchoolBuildingChange,
   onSchoolClassChange,
+  onSchoolRoomChange,
+  onSchoolSubjectsChange,
   onAvatarColorChange,
   onVisibleInCalendarChange,
 }: MemberDialogProps) {
@@ -164,6 +170,13 @@ export function MemberDialog({
                 <FormField label="School class" value={formState.schoolClass} helperText="Optional"
                   slotProps={{ inputLabel: { shrink: true }, htmlInput: { maxLength: 50 } }}
                   onChange={(event) => onSchoolClassChange(event.target.value)} />
+                <FormField label="Main room" value={formState.schoolRoom} helperText="Optional"
+                  slotProps={{ inputLabel: { shrink: true }, htmlInput: { maxLength: 50 } }}
+                  onChange={(event) => onSchoolRoomChange(event.target.value)} />
+                <FormField label="School subjects" value={formState.schoolSubjects} multiline minRows={2}
+                  helperText="One subject per line; these are offered when planning tests for this child."
+                  slotProps={{ inputLabel: { shrink: true }, htmlInput: { maxLength: 1700 } }}
+                  onChange={(event) => onSchoolSubjectsChange(event.target.value)} />
               </>}
               <ColorPicker label="Avatar color" value={formState.avatarColor} showHexInput={false}
                 onChange={onAvatarColorChange} helperText="Choose a color." />

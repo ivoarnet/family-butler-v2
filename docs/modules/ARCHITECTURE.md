@@ -14,7 +14,7 @@ The [product overview](../PRODUCT_OVERVIEW.md) remains the canonical module/stat
 | Reports & exports | Existing `/reports` workspace; actual reports/downloads are still planned. Accessed through the existing header shortcut, not module navigation. |
 | Tasks | Implemented independent `/tasks` workspace: member-assigned single/daily/weekly tasks, persisted Kanban ordering, immutable coin earnings, and current week/month leaders. Calendar projections, spendable coin payouts, and agent coverage remain planned. |
 | Shop & Cook | Household grocery lists/items and optional Bring! synchronization through a server-side adapter; cooking/recipes and agent coverage remain planned. |
-| Study Planner | Implemented independent `/study-planner` workspace: household tests and objectives, later test-date announcements, and printable per-child objective slips. Agent workflows remain planned. |
+| Study Planner | Implemented independent `/study-planner` workspace: child-specific household tests and objectives, subjects from each child's school settings, later test-date announcements, and printable objective slips. Agent workflows remain planned. |
 | Gamification | Planned independent module: can react to other modules' committed domain events. Spendable Family Coins and broader award rules are deliberately unspecified; task completion earnings are implemented in Tasks. |
 
 Households, members, contacts, authentication, theme, navigation, and reusable UI are shared foundations, not competing calendar modules. A sub-feature belongs to a module's workflow but may have its own API/resolver and Settings entry. Future peer modules need not be children of Calendar.

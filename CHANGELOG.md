@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Added the Study Planner module for household tests, learning objectives, later test-date announcements, and printable per-child objective slips. Apply `docs/sql/study-planner.sql` before deployment; agent workflows remain planned. Updated screenshot: [child objective slips](https://github.com/user-attachments/assets/9b3b6f8e-d06d-47fa-b365-8b866b528a79).
+- Added the Study Planner module for child-specific tests, configured school-subject choices, learning objectives, later test-date announcements, and printable objective slips. Settings → Members now records school room and subjects as well as building/class. Rerun the member-details, core-entity, and Study Planner migrations; agent workflows remain planned. Updated screenshot: [selected child's objective slip](https://github.com/user-attachments/assets/7c71c622-5bd3-48ea-af21-675cd3f6859b).
 
 - Changed shared childcare and parenting views from cards to accessible tables, and displayed care dates/times in Swiss format. Updated screenshot: [shared care table](https://github.com/user-attachments/assets/8deecb8e-b904-41a2-b9aa-f3b0e1c52a5c).
 

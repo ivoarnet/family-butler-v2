@@ -8,6 +8,8 @@ export interface HouseholdMember {
   hatchParentingAway?: boolean;
   schoolBuilding?: string;
   schoolClass?: string;
+  schoolRoom?: string;
+  schoolSubjects?: string[];
   avatarColor: MemberAvatarColor;
   visibleInCalendar: boolean;
   order: number;

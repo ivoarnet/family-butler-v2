@@ -1,6 +1,7 @@
 export interface StudyTest {
   id: string;
   householdId: string;
+  memberId: string | null;
   title: string;
   subject: string;
   testDate: string | null;
@@ -10,6 +11,7 @@ export interface StudyTest {
 }
 
 export interface StudyTestFields {
+  memberId: string;
   title: string;
   subject: string;
   testDate: string | null;

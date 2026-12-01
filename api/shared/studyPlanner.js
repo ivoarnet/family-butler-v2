@@ -19,7 +19,7 @@ const validateMutation = (action, body) => {
     return {};
   }
   const fields = action === "delete" ? ["id", "revision"]
-    : ["id", ...(action === "update" ? ["revision"] : []), "title", "subject", "testDate", "objectives"];
+    : ["id", ...(action === "update" ? ["revision"] : []), "memberId", "title", "subject", "testDate", "objectives"];
   object(body, fields);
   const data = {};
   data.id = validateId(body.id, "id");
@@ -29,6 +29,7 @@ const validateMutation = (action, body) => {
     data.revision = body.revision;
   }
   if (action === "delete") return data;
+  data.memberId = validateId(body.memberId, "memberId");
   data.title = text(body.title, "title", 160);
   data.subject = text(body.subject, "subject", 80);
   assert(Object.hasOwn(body, "testDate") && (body.testDate === null || typeof body.testDate === "string"),

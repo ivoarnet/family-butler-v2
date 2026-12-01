@@ -1,6 +1,7 @@
 const mapTest = (row) => ({
   id: row.id,
   householdId: row.household_id,
+  memberId: row.member_id ?? null,
   title: row.title,
   subject: row.subject,
   testDate: row.test_date,

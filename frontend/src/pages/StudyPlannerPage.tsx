@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { Alert, Box, CircularProgress, DialogTitle, IconButton, Stack, Typography } from "@mui/material";
+import { Alert, Box, CircularProgress, DialogTitle, IconButton, MenuItem, Stack, Typography } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
@@ -28,6 +28,7 @@ interface StudyPlannerPageProps {
 interface Editor {
   id: string;
   test?: StudyTest;
+  memberId: string;
   title: string;
   subject: string;
   testDate: string;
@@ -151,22 +152,25 @@ function StudyPlannerSession({ householdId, householdName, accessToken, members,
   const openEditor = (test?: StudyTest) => {
     setEditorError(null);
     setEditor(test ? {
-      id: test.id, test, title: test.title, subject: test.subject, testDate: test.testDate ?? "",
+      id: test.id, test, memberId: test.memberId ?? children[0]?.id ?? "",
+      title: test.title, subject: test.subject, testDate: test.testDate ?? "",
       objectives: test.objectives.join("\n"),
-    } : { id: crypto.randomUUID(), title: "", subject: "", testDate: "", objectives: "" });
+    } : { id: crypto.randomUUID(), memberId: children[0]?.id ?? "", title: "", subject: "", testDate: "", objectives: "" });
   };
   const change = (fields: Partial<Editor>) => setEditor((current) => current ? { ...current, ...fields } : null);
   const save = () => {
     if (!editor) return;
     const title = editor.title.trim();
+    const memberId = editor.memberId.trim();
     const subject = editor.subject.trim();
     const objectives = editor.objectives.split("\n").map((objective) => objective.trim()).filter(Boolean);
     if (!title || title.length > 160) return setEditorError("Enter a test name (up to 160 characters).");
+    if (!children.some((child) => child.id === memberId)) return setEditorError("Select a child for this study test.");
     if (!subject || subject.length > 80) return setEditorError("Enter a subject (up to 80 characters).");
     if (!objectives.length || objectives.length > 30 || objectives.some((objective) => objective.length > 300)) {
       return setEditorError("Enter 1 to 30 learning objectives, each up to 300 characters.");
     }
-    const fields: StudyTestFields = { title, subject, testDate: editor.testDate || null, objectives };
+    const fields: StudyTestFields = { memberId, title, subject, testDate: editor.testDate || null, objectives };
     void mutate((api) => editor.test ? api.edit(editor.test, fields) : api.create(editor.id, fields));
   };
   const disabled = loading || busy || needsRefresh;
@@ -195,7 +199,7 @@ function StudyPlannerSession({ householdId, householdName, accessToken, members,
       <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between", gap: 2 }}>
         <Box><Typography component="h2" variant="h5">Tests and learning objectives</Typography>
           <Typography variant="body2" sx={{ color: "var(--text-secondary)" }}>Prepare objective slips now; add the test date when it is announced.</Typography></Box>
-        <GradientButton disabled={disabled} onClick={() => openEditor()} startIcon={<AddIcon />}>Add test</GradientButton>
+        <GradientButton disabled={disabled || !children.length} onClick={() => openEditor()} startIcon={<AddIcon />}>Add test</GradientButton>
       </Stack>
       {!children.length && <Alert severity="info">Mark children in Settings → Members to prepare individual objective slips.</Alert>}
       {!loading && !tests.length && <Box className="settings-card"><Typography>No study tests yet. Add a test and its learning objectives to get started.</Typography></Box>}
@@ -204,7 +208,12 @@ function StudyPlannerSession({ householdId, householdName, accessToken, members,
           <Stack direction={{ xs: "column", sm: "row" }} sx={{ justifyContent: "space-between", gap: 1.5 }}>
             <Box sx={{ minWidth: 0, flex: 1 }}>
               <Typography component="h3" variant="h6" sx={{ overflowWrap: "anywhere" }}>{test.title}</Typography>
-              <Typography sx={{ color: "var(--text-secondary)" }}>{test.subject} · {test.testDate ? `Test date: ${displayDate(test.testDate)}` : "Test date not announced"}</Typography>
+              <Typography sx={{ color: "var(--text-secondary)" }}>
+                {test.subject} · For: {test.memberId
+                  ? members.find((member) => member.id === test.memberId)?.firstName ?? "member unavailable"
+                  : "all children"}
+                {" · "}{test.testDate ? `Test date: ${displayDate(test.testDate)}` : "Test date not announced"}
+              </Typography>
               <Typography component="h4" sx={{ mt: 1.5, fontWeight: 700 }}>Learning objectives</Typography>
               <Box component="ul" sx={{ mt: 0.5, mb: 0, pl: 2.5 }}>
                 {test.objectives.map((objective, index) => <li key={`${index}:${objective}`}><Typography component="span">{objective}</Typography></li>)}
@@ -212,7 +221,9 @@ function StudyPlannerSession({ householdId, householdName, accessToken, members,
             </Box>
             <Stack direction="row" sx={{ alignItems: "flex-start", flexWrap: "wrap" }}>
               {!test.testDate && <SecondaryButton disabled={disabled} onClick={() => openEditor(test)}>Announce test date</SecondaryButton>}
-              <SecondaryButton disabled={disabled || !children.length} startIcon={<PrintOutlinedIcon />} onClick={() => setPrintTest(test)}>Prepare slips</SecondaryButton>
+              <SecondaryButton disabled={disabled || !children.length
+                || (!!test.memberId && !children.some((child) => child.id === test.memberId))}
+                startIcon={<PrintOutlinedIcon />} onClick={() => setPrintTest(test)}>Prepare slips</SecondaryButton>
               <IconButton aria-label={`Edit ${test.title}`} disabled={disabled} onClick={() => openEditor(test)}><EditOutlinedIcon /></IconButton>
               <IconButton aria-label={`Delete ${test.title}`} disabled={disabled} onClick={() => setDeleting(test)}><DeleteOutlineIcon /></IconButton>
             </Stack>
@@ -230,7 +241,7 @@ function StudyPlannerSession({ householdId, householdName, accessToken, members,
         <Typography className="study-planner-print-controls" sx={{ mb: 2 }}>
           {printTest.subject} · {printTest.title} · {printTest.testDate ? displayDate(printTest.testDate) : "Test date to be announced"}
         </Typography>
-        {children.map((child) => <Box component="article" className="study-planner-slip" key={child.id}
+        {children.filter((child) => !printTest.memberId || child.id === printTest.memberId).map((child) => <Box component="article" className="study-planner-slip" key={child.id}
           aria-label={`Learning objectives for ${child.firstName}`} sx={{
           border: "1px solid var(--border)", borderRadius: 2, p: 3, mb: 2, bgcolor: "#fff", color: "#171717",
         }}>
@@ -253,8 +264,21 @@ function StudyPlannerSession({ householdId, householdName, accessToken, members,
           {editorError && <Alert severity="error">{editorError}</Alert>}
           <FormField autoFocus label="Test name" value={editor?.title ?? ""} required disabled={busy}
             onChange={(event) => change({ title: event.target.value })} />
-          <FormField label="Subject" value={editor?.subject ?? ""} required disabled={busy}
-            onChange={(event) => change({ subject: event.target.value })} />
+          <FormField select label="Family member" value={editor?.memberId ?? ""} required disabled={busy || !children.length}
+            onChange={(event) => change({ memberId: event.target.value, subject: "" })}>
+            {children.map((child) => <MenuItem key={child.id} value={child.id}>{child.firstName}</MenuItem>)}
+          </FormField>
+          <FormField select label="Subject" value={editor?.subject ?? ""} required disabled={busy || !(children.find((child) => child.id === editor?.memberId)?.schoolSubjects?.length)}
+            helperText={children.find((child) => child.id === editor?.memberId)?.schoolSubjects?.length
+              ? "Choose a subject configured for this child in Settings → Members."
+              : "Add school subjects for this child in Settings → Members."}
+            onChange={(event) => change({ subject: event.target.value })}>
+            {[...new Set([
+              ...(children.find((child) => child.id === editor?.memberId)?.schoolSubjects ?? []),
+              ...(editor?.test && editor.subject
+                && (!editor.test.memberId || editor.test.memberId === editor.memberId) ? [editor.subject] : []),
+            ])].map((subject) => <MenuItem key={subject} value={subject}>{subject}</MenuItem>)}
+          </FormField>
           <DateField label="Test date (optional until announced)" value={editor?.testDate ?? ""} disabled={busy}
             onChange={(value) => change({ testDate: value })} />
           <FormField label="Learning objectives (one per line)" value={editor?.objectives ?? ""} required multiline minRows={5}

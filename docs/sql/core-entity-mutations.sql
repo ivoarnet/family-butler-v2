@@ -86,12 +86,14 @@ begin
     end if;
     insert into public.household_members as existing (
       id, household_id, first_name, role, is_child, hatch_parenting_away,
-      school_building, school_class, avatar_color, visible_in_calendar, sort_order
+      school_building, school_class, school_room, school_subjects,
+      avatar_color, visible_in_calendar, sort_order
     ) values (
       p_entity_id, p_household_id, p_entity ->> 'firstName', p_entity ->> 'role',
       coalesce((p_entity ->> 'isChild')::boolean, false),
       coalesce((p_entity ->> 'hatchParentingAway')::boolean, false),
-      p_entity ->> 'schoolBuilding', p_entity ->> 'schoolClass',
+      p_entity ->> 'schoolBuilding', p_entity ->> 'schoolClass', p_entity ->> 'schoolRoom',
+      coalesce(p_entity -> 'schoolSubjects', '[]'::jsonb),
       coalesce(p_entity ->> 'avatarColor', '#3b82f6'),
       coalesce((p_entity ->> 'visibleInCalendar')::boolean, true),
       coalesce((p_entity ->> 'order')::integer, 0)
@@ -99,7 +101,8 @@ begin
     on conflict (id) do update set
       first_name = excluded.first_name, role = excluded.role, is_child = excluded.is_child,
       hatch_parenting_away = excluded.hatch_parenting_away, school_building = excluded.school_building,
-      school_class = excluded.school_class, avatar_color = excluded.avatar_color,
+      school_class = excluded.school_class, school_room = excluded.school_room,
+      school_subjects = excluded.school_subjects, avatar_color = excluded.avatar_color,
       visible_in_calendar = excluded.visible_in_calendar, sort_order = excluded.sort_order,
       updated_at = now()
     where existing.household_id = p_household_id;

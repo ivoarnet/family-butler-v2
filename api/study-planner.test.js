@@ -9,8 +9,9 @@ const { validateMutation } = require("./shared/studyPlanner");
 const householdId = "00000000-0000-0000-0000-000000000001";
 const ownerId = "00000000-0000-0000-0000-000000000002";
 const testId = "00000000-0000-0000-0000-000000000003";
+const memberId = "00000000-0000-0000-0000-000000000004";
 const fields = {
-  id: testId, title: "Fractions quiz", subject: "Math", testDate: null,
+  id: testId, memberId, title: "Fractions quiz", subject: "Math", testDate: null,
   objectives: ["Compare fractions", "Add fractions"],
 };
 const invoke = async (handler, method, body, household = householdId) => {
@@ -68,6 +69,7 @@ test("Study Planner rejects malformed or oversized test fields and revisions", a
   const handler = createHandler(store(), async () => ownerId);
   const bad = [
     null, [], { ...fields, householdId }, { ...fields, title: "  " }, { ...fields, title: "x".repeat(161) },
+    { ...fields, memberId: "not-a-uuid" }, { ...fields, memberId: undefined },
     { ...fields, title: "line\nbreak" }, { ...fields, subject: "" }, { ...fields, subject: "x".repeat(81) },
     { ...fields, testDate: "2026-02-30" }, { ...fields, testDate: undefined },
     { ...fields, objectives: [] }, { ...fields, objectives: [" "] },
@@ -88,7 +90,7 @@ test("Study Planner provider uses the owner-scoped household check and transacti
     calls.push([endpoint, options]);
     return endpoint === "households" ? [{ id: householdId }]
       : options.body.p_action === "read" ? { tests: [{
-        id: testId, household_id: householdId, title: fields.title, subject: fields.subject, test_date: null,
+        id: testId, household_id: householdId, member_id: memberId, title: fields.title, subject: fields.subject, test_date: null,
         objectives: fields.objectives, revision: 0, created_at: "2026-11-30T00:00:00Z",
       }] } : { ok: true, id: testId };
   });
@@ -98,7 +100,7 @@ test("Study Planner provider uses the owner-scoped household check and transacti
   });
   assert.deepEqual(await provider.mutateStudyPlanner(householdId, ownerId, "read", {}), {
     tests: [{
-      id: testId, householdId, title: fields.title, subject: fields.subject, testDate: null,
+      id: testId, householdId, memberId, title: fields.title, subject: fields.subject, testDate: null,
       objectives: fields.objectives, revision: 0, createdAt: "2026-11-30T00:00:00Z",
     }],
   });
@@ -118,6 +120,9 @@ test("Study Planner migration keeps writes behind the owner-checked RPC", () => 
   assert.deepEqual(route.bindings[0].methods, ["get", "post", "put", "delete"]);
   const sql = readFileSync(path.join(__dirname, "../docs/sql/study-planner.sql"), "utf8");
   assert.match(sql, /household_study_tests_owner_read/);
+  assert.match(sql, /prevent_assigned_study_member_delete/);
+  assert.match(sql, /member_id uuid references public\.household_members/);
+  assert.match(sql, /household_members[\s\S]*is_child[\s\S]*school_subjects @> jsonb_build_array/);
   assert.match(sql, /created_by_user_id = p_user/);
   assert.match(sql, /revoke all on function public\.mutate_household_study_test/);
   assert.match(sql, /grant execute on function public\.mutate_household_study_test[\s\S]*to service_role/);

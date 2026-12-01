@@ -16,6 +16,7 @@ test("core entity commands validate fields, require revisions, and return stale-
   const oldGetHousehold = db.getHouseholdWithRelations;
   const oldGetMemberHouseholdId = db.getMemberHouseholdId;
   const oldMutate = db.mutateHouseholdEntity;
+  let assignedTestsBlockDelete = false;
   process.env.SUPABASE_URL = "https://supabase.example.invalid";
   process.env.SUPABASE_SECRET_KEY = "test-only";
   const member = {
@@ -26,6 +27,8 @@ test("core entity commands validate fields, require revisions, and return stale-
     hatchParentingAway: true,
     schoolBuilding: "Sagenhof",
     schoolClass: "5f",
+    schoolRoom: "20",
+    schoolSubjects: ["MNG", "Mathe", "Französisch"],
     avatarColor: "#3b82f6",
     visibleInCalendar: true,
     sortOrder: 0,
@@ -45,6 +48,9 @@ test("core entity commands validate fields, require revisions, and return stale-
   const writes = [];
   db.mutateHouseholdEntity = async (...args) => {
     writes.push(args);
+    if (assignedTestsBlockDelete && args[2] === "familyMember" && args[3] === "delete") {
+      throw new Error("household member has assigned study tests");
+    }
     if (args[1] !== 7) {
       const error = new Error("stale household revision");
       error.status = 409;
@@ -83,7 +89,8 @@ test("core entity commands validate fields, require revisions, and return stale-
   assert.equal(writes.length, 0);
   const updatedMember = {
     id: memberId, firstName: "Renamed", role: "Child", isChild: true, hatchParentingAway: true,
-    schoolBuilding: " School ", schoolClass: "5f", avatarColor: "#3b82f6", visibleInCalendar: true, order: 0,
+    schoolBuilding: " School ", schoolClass: "5f", schoolRoom: "20",
+    schoolSubjects: ["MNG", "Mathe", "Französisch"], avatarColor: "#3b82f6", visibleInCalendar: true, order: 0,
   };
   const success = await invoke("PATCH", {
     expectedRevision: 7,
@@ -111,8 +118,9 @@ test("core entity commands validate fields, require revisions, and return stale-
   });
   assert.equal(olderClientMember.status, 200);
   assert.deepEqual(
-    [writes[1][5].isChild, writes[1][5].hatchParentingAway, writes[1][5].schoolBuilding, writes[1][5].schoolClass],
-    [true, true, "Sagenhof", "5f"]
+    [writes[1][5].isChild, writes[1][5].hatchParentingAway, writes[1][5].schoolBuilding, writes[1][5].schoolClass,
+      writes[1][5].schoolRoom, writes[1][5].schoolSubjects],
+    [true, true, "Sagenhof", "5f", "20", ["MNG", "Mathe", "Französisch"]]
   );
   const explicitClear = await invoke("PATCH", {
     expectedRevision: 7,
@@ -121,13 +129,14 @@ test("core entity commands validate fields, require revisions, and return stale-
     operation: "upsert",
     entity: {
       id: memberId, firstName: "Robin", isChild: false, hatchParentingAway: false,
-      schoolBuilding: "", schoolClass: null,
+      schoolBuilding: "", schoolClass: null, schoolRoom: "", schoolSubjects: [],
     },
   });
   assert.equal(explicitClear.status, 200);
   assert.deepEqual(
-    [writes[2][5].isChild, writes[2][5].hatchParentingAway, writes[2][5].schoolBuilding, writes[2][5].schoolClass],
-    [false, false, null, null]
+    [writes[2][5].isChild, writes[2][5].hatchParentingAway, writes[2][5].schoolBuilding, writes[2][5].schoolClass,
+      writes[2][5].schoolRoom, writes[2][5].schoolSubjects],
+    [false, false, null, null, null, []]
   );
 
   const stale = await invoke("PATCH", {
@@ -167,6 +176,8 @@ test("core entity commands validate fields, require revisions, and return stale-
   for (const fields of [
     { isChild: 1 }, { isChild: null }, { hatchParentingAway: "true" },
     { schoolBuilding: 1 }, { schoolClass: [] }, { schoolBuilding: "x".repeat(101) }, { schoolClass: "x".repeat(51) },
+    { schoolRoom: "x".repeat(51) }, { schoolSubjects: "Math" }, { schoolSubjects: Array(21).fill("Math") },
+    { schoolSubjects: [1] }, { schoolSubjects: [""] }, { schoolSubjects: ["Math", "math"] },
   ]) {
     assert.equal((await invoke("PATCH", {
       expectedRevision: 7,
@@ -192,6 +203,12 @@ test("core entity commands validate fields, require revisions, and return stale-
   }, "non-owner")).status, 404);
   assert.equal((await invoke("PATCH", {}, null)).status, 401);
   assert.equal(writes.length, writeCount + 1);
+  assignedTestsBlockDelete = true;
+  const blockedDelete = await invoke("PATCH", {
+    expectedRevision: 7, entityType: "familyMember", entityId: memberId, operation: "delete",
+  });
+  assert.equal(blockedDelete.status, 409);
+  assert.match(blockedDelete.body.error, /Reassign or delete this member's study tests/);
 });
 
 test("household mutation batches validate final references and reach one transactional command", async (t) => {

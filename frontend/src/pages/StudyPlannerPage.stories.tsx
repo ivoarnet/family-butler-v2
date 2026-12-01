@@ -5,8 +5,8 @@ import type { FamilyMember } from "../types/family";
 import { StudyPlannerPage } from "./StudyPlannerPage";
 
 const members: FamilyMember[] = [
-  { id: "alex", firstName: "Alex", isChild: true, avatarColor: "#3b82f6", visibleInCalendar: true, order: 0 },
-  { id: "sam", firstName: "Sam", isChild: true, avatarColor: "#f97316", visibleInCalendar: true, order: 1 },
+  { id: "alex", firstName: "Alex", isChild: true, schoolSubjects: ["Math", "MNG"], avatarColor: "#3b82f6", visibleInCalendar: true, order: 0 },
+  { id: "sam", firstName: "Sam", isChild: true, schoolSubjects: ["English"], avatarColor: "#f97316", visibleInCalendar: true, order: 1 },
   { id: "parent", firstName: "Parent", isChild: false, avatarColor: "#10b981", visibleInCalendar: true, order: 2 },
 ];
 
@@ -60,7 +60,10 @@ export const CreateAnnounceAndPrint: Story = {
     const page = within(canvasElement.ownerDocument.body);
     const dialog = within(await page.findByRole("dialog", { name: "Add study test" }));
     await userEvent.type(dialog.getByRole("textbox", { name: "Test name" }), "Fractions quiz");
-    await userEvent.type(dialog.getByRole("textbox", { name: "Subject" }), "Math");
+    await userEvent.click(dialog.getByRole("combobox", { name: "Family member" }));
+    await userEvent.click(await page.findByRole("option", { name: "Alex" }));
+    await userEvent.click(dialog.getByRole("combobox", { name: "Subject" }));
+    await userEvent.click(await page.findByRole("option", { name: "Math" }));
     await userEvent.type(dialog.getByRole("textbox", { name: "Learning objectives (one per line)" }),
       "Compare fractions\nAdd fractions");
     await userEvent.click(dialog.getByRole("button", { name: "Save test" }));
@@ -86,7 +89,7 @@ export const CreateAnnounceAndPrint: Story = {
     await userEvent.click(within(announcedCard).getByRole("button", { name: "Prepare slips" }));
     const slips = within(canvas.getByRole("region", { name: "Objective slips" }));
     await expect(slips.getByRole("article", { name: "Learning objectives for Alex" })).toHaveTextContent("For: Alex");
-    await expect(slips.getByRole("article", { name: "Learning objectives for Sam" })).toHaveTextContent("For: Sam");
+    await expect(slips.queryByRole("article", { name: "Learning objectives for Sam" })).toBeNull();
     await expect(slips.queryByRole("article", { name: "Learning objectives for Parent" })).toBeNull();
     await userEvent.click(slips.getByRole("button", { name: "Print slips" }));
     await expect(window.print).toHaveBeenCalledOnce();

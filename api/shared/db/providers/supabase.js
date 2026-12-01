@@ -42,6 +42,8 @@ const mapMember = (row) => ({
   hatchParentingAway: row.hatch_parenting_away === true,
   schoolBuilding: row.school_building ?? null,
   schoolClass: row.school_class ?? null,
+  schoolRoom: row.school_room ?? null,
+  schoolSubjects: Array.isArray(row.school_subjects) ? row.school_subjects : [],
   avatarColor: row.avatar_color,
   visibleInCalendar: row.visible_in_calendar,
   sortOrder: row.sort_order,
@@ -439,7 +441,7 @@ module.exports = function createSupabaseProvider() {
       } : {};
       const [memberRows, contactRows, eventTypeRows, eventRows, dayConfigurationRows] = await Promise.all([
         !mutationContext || includeMembers ? readCompleteCollection(TABLES.members, householdId,
-          "id,household_id,first_name,role,is_child,hatch_parenting_away,school_building,school_class,avatar_color,visible_in_calendar,sort_order",
+          "id,household_id,first_name,role,is_child,hatch_parenting_away,school_building,school_class,school_room,school_subjects,avatar_color,visible_in_calendar,sort_order",
           "sort_order.asc,id.asc") : [],
         mutationContext ? [] : readCompleteCollection(TABLES.contacts, householdId,
           "id,household_id,first_name,last_name,birth_day,birth_month,birth_year,email,mobile_phone", "id.asc"),
@@ -552,6 +554,8 @@ module.exports = function createSupabaseProvider() {
         hatch_parenting_away: member.hatchParentingAway,
         school_building: member.schoolBuilding,
         school_class: member.schoolClass,
+        school_room: member.schoolRoom,
+        school_subjects: member.schoolSubjects,
         avatar_color: member.avatarColor,
         visible_in_calendar: member.visibleInCalendar,
         sort_order: member.sortOrder,

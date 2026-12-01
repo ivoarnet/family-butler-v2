@@ -25,9 +25,9 @@ Metadata/settings and local-list handlers defer SDK loading, so an optional clie
 
 ## Study Planner
 
-After the core household schema, `docs/sql/core-access-policy.sql`, and `docs/sql/household-member-details.sql`, run `docs/sql/study-planner.sql` in the Supabase SQL Editor before deploying the API/frontend. The migration adds household-scoped test/objective storage, owner-read RLS, and a service-role-only transactional command with input limits and revision-checked edits/deletes. No new Azure resources, dependencies, secrets, or agent tools are required.
+After the core household schema and `docs/sql/core-access-policy.sql`, apply or rerun `docs/sql/household-member-details.sql` and `docs/sql/core-entity-mutations.sql`, then apply or rerun `docs/sql/study-planner.sql` before deploying the API/frontend. Member settings include a school building, class, main room, and up to 20 configured subjects; study tests select one child and a subject from that child's list. Assigned tests must be reassigned or deleted before deleting their child member. The migration adds household-scoped test/objective storage, owner-read RLS, and a service-role-only transactional command with input limits and revision-checked edits/deletes. No new Azure resources, dependencies, secrets, or agent tools are required.
 
-Open **Study Planner** from the module menu, add a test with objectives and leave its date blank, then use **Announce test date** when it is known. Mark household children in Settings → Members, prepare slips, and verify the print preview contains one sheet per child. Confirm reload preserves the test and objectives, and that unauthorized households cannot read or mutate them. Verify `GET /api/health?checks=1` and the authenticated `/api/households/{householdId}/study-planner` endpoint against the configured Supabase instance.
+Configure each child's school details and subject list in Settings → Members. Open **Study Planner**, choose the child and one of their configured subjects, add objectives, and leave the date blank; use **Announce test date** when it is known. Prepare slips and verify the preview contains one sheet for the selected child. Confirm reload preserves member settings and tests, and unauthorized households cannot read or mutate them. Verify `GET /api/health?checks=1` and the authenticated `/api/households/{householdId}/study-planner` endpoint against the configured Supabase instance.
 
 See the [Study Planner model](DATA_MODEL.md#study-planner).
 
@@ -114,6 +114,8 @@ create table if not exists public.household_members (
   hatch_parenting_away boolean not null default false,
   school_building text,
   school_class text,
+  school_room text,
+  school_subjects jsonb not null default '[]'::jsonb,
   avatar_color text not null,
   visible_in_calendar boolean not null default true,
   sort_order integer not null,
@@ -260,7 +262,7 @@ After the core tables above, run `docs/sql/parenting-time.sql` in the Supabase S
 
 Before deploying event-write changes, run `docs/sql/event-tenant-safety.sql`. It makes household ownership immutable for household resources and installs an atomic, household-scoped event replacement command. Both HTTP and agent event writes use this command; event IDs not already present in the target household are generated server-side. The migration and API deployment must be coordinated so event writes are not deployed before the SQL function exists.
 
-Before deploying member classification/school details, run `docs/sql/household-member-details.sql`. The member migration adds `is_child` and `hatch_parenting_away` (both default false), `school_building`, and `school_class` to `household_members`. On its first run it preserves previously explicit parenting child-column selections as child classification and enables their hatch preference only if the previous display preference was enabled; reruns do not override later user changes. Neither free-text roles nor school details imply child status.
+Before deploying member classification/school details, run `docs/sql/household-member-details.sql`. The member migration adds `is_child` and `hatch_parenting_away` (both default false), optional school building/class/main room, and a JSONB list of up to 20 configured school subjects to `household_members`. On its first run it preserves previously explicit parenting child-column selections as child classification and enables their hatch preference only if the previous display preference was enabled; reruns do not override later user changes. Neither free-text roles nor school details imply child status.
 
 The previous `parenting_time_calendar_settings` table and authorized endpoint are retained for compatibility, but the current calendar no longer reads them. Hatching uses child members' explicit preferences and active parenting parties' optional household-member links. On a fresh installation, apply the core schema, the member-details migration, and the parenting-time migration; existing parenting installations only need the member-details migration for this update.
 

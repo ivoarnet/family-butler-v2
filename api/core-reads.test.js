@@ -32,6 +32,7 @@ test("core reads paginate beyond a smaller REST row cap and verify complete rang
     id: `00000000-0000-0000-0000-${String(index + 100).padStart(12, "0")}`,
     household_id: householdId,
     first_name: `Member ${index}`,
+    ...(index === 0 ? { school_room: "20", school_subjects: ["MNG", "Mathe"] } : {}),
     sort_order: index,
   }));
   const requests = [];
@@ -58,6 +59,8 @@ test("core reads paginate beyond a smaller REST row cap and verify complete rang
   const snapshot = await provider.getHouseholdWithRelations(householdId, userId);
   assert.equal(snapshot.members.length, members.length);
   assert.equal(snapshot.members[522].firstName, "Member 522");
+  assert.equal(snapshot.members[0].schoolRoom, "20");
+  assert.deepEqual(snapshot.members[0].schoolSubjects, ["MNG", "Mathe"]);
   assert.equal(snapshot.completeness.members, true);
   assert.equal(requests.filter(({ table }) => table === "household_members").length, 6);
   assert.equal(requests.find(({ table }) => table === "household_members").url.searchParams.get("order"), "sort_order.asc,id.asc");

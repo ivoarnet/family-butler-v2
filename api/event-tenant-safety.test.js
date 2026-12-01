@@ -320,7 +320,8 @@ test("PostgreSQL core entity commands roll back failures and preserve valid refe
     create table public.household_members(
       id uuid primary key, household_id uuid not null references public.households(id), first_name text not null,
       role text, is_child boolean not null default false, hatch_parenting_away boolean not null default false,
-      school_building text, school_class text, avatar_color text not null default '#3b82f6',
+      school_building text, school_class text, school_room text, school_subjects jsonb not null default '[]'::jsonb,
+      avatar_color text not null default '#3b82f6',
       visible_in_calendar boolean not null default true, sort_order integer not null, updated_at timestamptz not null default now(),
       unique (household_id, sort_order)
     );

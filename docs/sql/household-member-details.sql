@@ -54,7 +54,9 @@ $$;
 
 alter table public.household_members
   add column if not exists school_building text,
-  add column if not exists school_class text;
+  add column if not exists school_class text,
+  add column if not exists school_room text,
+  add column if not exists school_subjects jsonb not null default '[]'::jsonb;
 
 do $$
 begin
@@ -75,6 +77,25 @@ begin
     alter table public.household_members
       add constraint household_members_school_class_length
       check (school_class is null or length(school_class) <= 50);
+  end if;
+  if not exists (
+    select 1 from pg_constraint
+      where conrelid = 'public.household_members'::regclass
+      and conname = 'household_members_school_room_length'
+  ) then
+    alter table public.household_members
+      add constraint household_members_school_room_length
+      check (school_room is null or length(school_room) <= 50);
+  end if;
+  if not exists (
+    select 1 from pg_constraint
+      where conrelid = 'public.household_members'::regclass
+      and conname = 'household_members_school_subjects_valid'
+  ) then
+    alter table public.household_members
+      add constraint household_members_school_subjects_valid
+      check (case when jsonb_typeof(school_subjects) = 'array'
+      then jsonb_array_length(school_subjects) <= 20 else false end);
   end if;
 end;
 $$;

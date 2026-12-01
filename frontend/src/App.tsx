@@ -51,6 +51,8 @@ const normalizeFamilyMembers = (members: FamilyMember[]): FamilyMember[] =>
       hatchParentingAway: member.hatchParentingAway === true,
       schoolBuilding: member.schoolBuilding?.trim() ?? "",
       schoolClass: member.schoolClass?.trim() ?? "",
+      schoolRoom: member.schoolRoom?.trim() ?? "",
+      schoolSubjects: Array.isArray(member.schoolSubjects) ? member.schoolSubjects : [],
       avatarColor: normalizeMemberColor(member.avatarColor),
     }));
 
