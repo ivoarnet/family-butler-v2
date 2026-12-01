@@ -726,6 +726,21 @@ body,
 .icon-actions {
   display: flex;
   gap: 0.3rem;
+  color: var(--text-primary);
+}
+
+.icon-actions .icon-button,
+.icon-actions .MuiIconButton-root {
+  color: var(--text-primary);
+}
+
+.icon-actions .MuiIconButton-root.Mui-disabled,
+.icon-actions .icon-button:disabled {
+  color: var(--text-secondary);
+}
+
+.icon-actions .MuiIconButton-root .MuiSvgIcon-root {
+  color: inherit;
 }
 
 .settings-table td.actions-cell .icon-actions {

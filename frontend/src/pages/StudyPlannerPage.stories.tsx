@@ -70,6 +70,17 @@ export const CreateAnnounceAndPrint: Story = {
     const testCard = await canvas.findByRole("article", { name: /Fractions quiz/ });
     await expect(testCard).toHaveTextContent("Test date not announced");
     await expect(testCard).toHaveTextContent("Compare fractions");
+    const root = canvasElement.ownerDocument.documentElement;
+    const previousTheme = root.getAttribute("data-theme");
+    root.setAttribute("data-theme", "dark");
+    const editAction = within(testCard).getByRole("button", { name: "Edit Fractions quiz" });
+    const deleteAction = within(testCard).getByRole("button", { name: "Delete Fractions quiz" });
+    for (const action of [editAction, deleteAction]) {
+      await expect(getComputedStyle(action).color).toBe("rgb(243, 245, 255)");
+      await expect(getComputedStyle(action.querySelector("svg")!).color).toBe("rgb(243, 245, 255)");
+    }
+    if (previousTheme === null) root.removeAttribute("data-theme");
+    else root.setAttribute("data-theme", previousTheme);
 
     await userEvent.click(within(testCard).getByRole("button", { name: "Announce test date" }));
     const edit = within(await page.findByRole("dialog", { name: "Edit study test" }));

@@ -219,7 +219,7 @@ function StudyPlannerSession({ householdId, householdName, accessToken, members,
                 {test.objectives.map((objective, index) => <li key={`${index}:${objective}`}><Typography component="span">{objective}</Typography></li>)}
               </Box>
             </Box>
-            <Stack direction="row" sx={{ alignItems: "flex-start", flexWrap: "wrap" }}>
+            <Stack className="icon-actions" direction="row" sx={{ alignItems: "flex-start", flexWrap: "wrap" }}>
               {!test.testDate && <SecondaryButton disabled={disabled} onClick={() => openEditor(test)}>Announce test date</SecondaryButton>}
               <SecondaryButton disabled={disabled || !children.length
                 || (!!test.memberId && !children.some((child) => child.id === test.memberId))}
