@@ -4,7 +4,7 @@
 
 - Added the Study Planner module for child-specific tests, configured school-subject choices, learning objectives, later test-date announcements, and printable objective slips. Settings → Members now records school room and subjects as well as building/class. Rerun the member-details, core-entity, and Study Planner migrations; agent workflows remain planned. Updated screenshot: [selected child's objective slip](https://github.com/user-attachments/assets/7c71c622-5bd3-48ea-af21-675cd3f6859b).
 
-- Standardized action icon colors to use theme text tokens across light and dark modes. Updated screenshot: [Study Planner dark-mode actions](SCREENSHOT_URL).
+- Standardized action icon colors to use theme text tokens across light and dark modes. Updated screenshot: [Study Planner dark-mode actions](https://github.com/user-attachments/assets/3d8719da-22d2-4347-a5be-113121c8d8d1).
 
 - Changed shared childcare and parenting views from cards to accessible tables, and displayed care dates/times in Swiss format. Updated screenshot: [shared care table](https://github.com/user-attachments/assets/8deecb8e-b904-41a2-b9aa-f3b0e1c52a5c).
 
