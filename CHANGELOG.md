@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Grouped Study Planner tests into side-by-side columns by assigned child, stacking the columns with child headings on narrow screens. Updated screenshot: [Study Planner member columns](https://github.com/user-attachments/assets/89114f1b-609f-4821-8186-04554ca1acbc).
+
 - Added the Study Planner module for child-specific tests, configured school-subject choices, learning objectives, later test-date announcements, and printable objective slips. Settings → Members now records school room and subjects as well as building/class. Rerun the member-details, core-entity, and Study Planner migrations; agent workflows remain planned. Updated screenshot: [selected child's objective slip](https://github.com/user-attachments/assets/7c71c622-5bd3-48ea-af21-675cd3f6859b).
 
 - Standardized action icon colors to use theme text tokens across light and dark modes. Updated screenshot: [Study Planner dark-mode actions](https://github.com/user-attachments/assets/3d8719da-22d2-4347-a5be-113121c8d8d1).

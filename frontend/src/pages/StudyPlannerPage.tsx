@@ -174,6 +174,24 @@ function StudyPlannerSession({ householdId, householdName, accessToken, members,
     void mutate((api) => editor.test ? api.edit(editor.test, fields) : api.create(editor.id, fields));
   };
   const disabled = loading || busy || needsRefresh;
+  const unavailableMemberTests = tests.filter((test) =>
+    test.memberId && !members.some((member) => member.id === test.memberId));
+  const groupedTests = [
+    ...members.flatMap((member) => {
+      const assigned = tests.filter((test) => test.memberId === member.id);
+      return assigned.length ? [{ key: member.id, title: member.firstName, tests: assigned }] : [];
+    }),
+    ...(tests.some((test) => !test.memberId)
+      ? [{ key: "all-children", title: "All children", tests: tests.filter((test) => !test.memberId) }]
+      : []),
+    ...(unavailableMemberTests.length
+      ? [{
+        key: "member-unavailable",
+        title: "Member unavailable",
+        tests: unavailableMemberTests,
+      }]
+      : []),
+  ];
 
   return <div className="dashboard-page settings-page tasks-page study-planner-page">
     <header className="dashboard-header grocery-header" role="banner">
@@ -203,33 +221,34 @@ function StudyPlannerSession({ householdId, householdName, accessToken, members,
       </Stack>
       {!children.length && <Alert severity="info">Mark children in Settings → Members to prepare individual objective slips.</Alert>}
       {!loading && !tests.length && <Box className="settings-card"><Typography>No study tests yet. Add a test and its learning objectives to get started.</Typography></Box>}
-      <Stack sx={{ gap: 1.5 }}>
-        {tests.map((test) => <Box component="article" className="settings-card" key={test.id} aria-label={test.title} sx={{ minWidth: 0 }}>
-          <Stack direction={{ xs: "column", sm: "row" }} sx={{ justifyContent: "space-between", gap: 1.5 }}>
-            <Box sx={{ minWidth: 0, flex: 1 }}>
-              <Typography component="h3" variant="h6" sx={{ overflowWrap: "anywhere" }}>{test.title}</Typography>
-              <Typography sx={{ color: "var(--text-secondary)" }}>
-                {test.subject} · For: {test.memberId
-                  ? members.find((member) => member.id === test.memberId)?.firstName ?? "member unavailable"
-                  : "all children"}
-                {" · "}{test.testDate ? `Test date: ${displayDate(test.testDate)}` : "Test date not announced"}
-              </Typography>
-              <Typography component="h4" sx={{ mt: 1.5, fontWeight: 700 }}>Learning objectives</Typography>
-              <Box component="ul" sx={{ mt: 0.5, mb: 0, pl: 2.5 }}>
-                {test.objectives.map((objective, index) => <li key={`${index}:${objective}`}><Typography component="span">{objective}</Typography></li>)}
+      <Box className="study-planner-columns">
+        {groupedTests.map((group) => <Box component="section" className="study-planner-member-column"
+          key={group.key} aria-label={`${group.title} study tests`}>
+          <Typography component="h3" variant="h6" className="study-planner-member-title">{group.title}</Typography>
+          {group.tests.map((test) => <Box component="article" className="settings-card" key={test.id} aria-label={test.title} sx={{ minWidth: 0 }}>
+            <Stack direction={{ xs: "column", sm: "row" }} sx={{ justifyContent: "space-between", gap: 1.5 }}>
+              <Box sx={{ minWidth: 0, flex: 1 }}>
+                <Typography component="h4" variant="subtitle1" sx={{ fontWeight: 700, overflowWrap: "anywhere" }}>{test.title}</Typography>
+                <Typography sx={{ color: "var(--text-secondary)" }}>
+                  {test.subject} · {test.testDate ? `Test date: ${displayDate(test.testDate)}` : "Test date not announced"}
+                </Typography>
+                <Typography component="h5" sx={{ mt: 1.5, fontWeight: 700 }}>Learning objectives</Typography>
+                <Box component="ul" sx={{ mt: 0.5, mb: 0, pl: 2.5 }}>
+                  {test.objectives.map((objective, index) => <li key={`${index}:${objective}`}><Typography component="span">{objective}</Typography></li>)}
+                </Box>
               </Box>
-            </Box>
-            <Stack className="icon-actions" direction="row" sx={{ alignItems: "flex-start", flexWrap: "wrap" }}>
-              {!test.testDate && <SecondaryButton disabled={disabled} onClick={() => openEditor(test)}>Announce test date</SecondaryButton>}
-              <SecondaryButton disabled={disabled || !children.length
-                || (!!test.memberId && !children.some((child) => child.id === test.memberId))}
-                startIcon={<PrintOutlinedIcon />} onClick={() => setPrintTest(test)}>Prepare slips</SecondaryButton>
-              <IconButton aria-label={`Edit ${test.title}`} disabled={disabled} onClick={() => openEditor(test)}><EditOutlinedIcon /></IconButton>
-              <IconButton aria-label={`Delete ${test.title}`} disabled={disabled} onClick={() => setDeleting(test)}><DeleteOutlineIcon /></IconButton>
+              <Stack className="icon-actions" direction="row" sx={{ alignItems: "flex-start", flexWrap: "wrap" }}>
+                {!test.testDate && <SecondaryButton disabled={disabled} onClick={() => openEditor(test)}>Announce test date</SecondaryButton>}
+                <SecondaryButton disabled={disabled || !children.length
+                  || (!!test.memberId && !children.some((child) => child.id === test.memberId))}
+                  startIcon={<PrintOutlinedIcon />} onClick={() => setPrintTest(test)}>Prepare slips</SecondaryButton>
+                <IconButton aria-label={`Edit ${test.title}`} disabled={disabled} onClick={() => openEditor(test)}><EditOutlinedIcon /></IconButton>
+                <IconButton aria-label={`Delete ${test.title}`} disabled={disabled} onClick={() => setDeleting(test)}><DeleteOutlineIcon /></IconButton>
+              </Stack>
             </Stack>
-          </Stack>
+          </Box>)}
         </Box>)}
-      </Stack>
+      </Box>
       {printTest && <Box component="section" className="study-planner-print-sheet settings-card" aria-label="Objective slips">
         <Stack className="study-planner-print-controls" direction="row" sx={{ justifyContent: "space-between", alignItems: "center", mb: 2 }}>
           <Typography component="h2" variant="h5">Print objective slips</Typography>

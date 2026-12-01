@@ -102,7 +102,27 @@ export const CreateAnnounceAndPrint: Story = {
     await expect(slips.getByRole("article", { name: "Learning objectives for Alex" })).toHaveTextContent("For: Alex");
     await expect(slips.queryByRole("article", { name: "Learning objectives for Sam" })).toBeNull();
     await expect(slips.queryByRole("article", { name: "Learning objectives for Parent" })).toBeNull();
-    await userEvent.click(slips.getByRole("button", { name: "Print slips" }));
+    await userEvent.click(slips.getByRole("button", { name: "Close preview" }));
+
+    await userEvent.click(canvas.getByRole("button", { name: "Add test" }));
+    const secondDialog = within(await page.findByRole("dialog", { name: "Add study test" }));
+    await userEvent.type(secondDialog.getByRole("textbox", { name: "Test name" }), "Reading quiz");
+    await userEvent.click(secondDialog.getByRole("combobox", { name: "Family member" }));
+    await userEvent.click(await page.findByRole("option", { name: "Sam" }));
+    await userEvent.click(secondDialog.getByRole("combobox", { name: "Subject" }));
+    await userEvent.click(await page.findByRole("option", { name: "English" }));
+    await userEvent.type(secondDialog.getByRole("textbox", { name: "Learning objectives (one per line)" }), "Read a short story");
+    await userEvent.click(secondDialog.getByRole("button", { name: "Save test" }));
+
+    const columns = canvasElement.querySelector(".study-planner-columns") as HTMLElement;
+    const alexColumn = columns.querySelector('[aria-label="Alex study tests"]') as HTMLElement;
+    const samColumn = columns.querySelector('[aria-label="Sam study tests"]') as HTMLElement;
+    await expect(alexColumn).toContainElement(alexColumn.querySelector('[aria-label="Fractions quiz"]'));
+    await expect(samColumn).toContainElement(samColumn.querySelector('[aria-label="Reading quiz"]'));
+    await expect(samColumn.getBoundingClientRect().left).toBeGreaterThan(alexColumn.getBoundingClientRect().left);
+    await expect(samColumn.getBoundingClientRect().top).toBe(alexColumn.getBoundingClientRect().top);
+    await userEvent.click(alexColumn.querySelector("button")!);
+    await userEvent.click(canvasElement.querySelector(".study-planner-print-sheet button:last-child")!);
     await expect(window.print).toHaveBeenCalledOnce();
   },
 };
