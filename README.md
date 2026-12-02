@@ -46,7 +46,7 @@ This repository contains the React frontend, Azure Functions backend, and Supaba
 
 ## Prerequisites
 
-- Node.js 20+
+- Node.js 22+
 - npm 10+
 - Supabase project
 - Azure Functions Core Tools (for local API runtime)
