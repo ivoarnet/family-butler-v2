@@ -11,7 +11,7 @@ const household: HouseholdData = {
     { id: "legacy", firstName: "Sam", role: "Child", schoolBuilding: "Legacy School",
       avatarColor: "#8b5cf6", visibleInCalendar: true, order: 0 },
     { id: "child", firstName: "Alex", role: "Daughter", isChild: true, hatchParentingAway: true,
-      schoolBuilding: "Riverside School", schoolClass: "3B",
+      schoolBuilding: "Riverside School", schoolClass: "3B", schoolRoom: "20", schoolSubjects: ["MNG", "Mathe"],
       avatarColor: "#3b82f6", visibleInCalendar: true, order: 1 },
   ],
   contacts: [], eventTypes: [], events: [], dayConfigurations: [],
@@ -33,6 +33,9 @@ function SettingsMembersStory() {
           ? member.schoolBuilding?.trim() || undefined : previous?.schoolBuilding,
         schoolClass: Object.prototype.hasOwnProperty.call(member, "schoolClass")
           ? member.schoolClass?.trim() || undefined : previous?.schoolClass,
+        schoolRoom: Object.prototype.hasOwnProperty.call(member, "schoolRoom")
+          ? member.schoolRoom?.trim() || undefined : previous?.schoolRoom,
+        schoolSubjects: member.schoolSubjects ?? previous?.schoolSubjects ?? [],
       };
     }) };
     setData(next);
@@ -83,6 +86,8 @@ export const ChildDetailsPersistence: Story = {
     await expect(child.getByRole("switch", { name: "Child" })).toBeChecked();
     await expect(child.getByRole("textbox", { name: "School building" })).toHaveValue("Riverside School");
     await fireEvent.change(child.getByRole("textbox", { name: "School class" }), { target: { value: " 4A " } });
+    await fireEvent.change(child.getByRole("textbox", { name: "Main room" }), { target: { value: " 21 " } });
+    await fireEvent.change(child.getByRole("textbox", { name: "School subjects" }), { target: { value: "MNG\nFranzösisch" } });
     await userEvent.click(child.getByRole("button", { name: "Save member" }));
     await waitFor(() => expect(page.queryByRole("dialog")).toBeNull());
     await userEvent.click(canvas.getByRole("button", { name: "Reload saved household" }));
@@ -91,6 +96,8 @@ export const ChildDetailsPersistence: Story = {
     await expect(reloaded.getByRole("switch", { name: /Hatch background/ })).toBeChecked();
     await expect(reloaded.getByRole("textbox", { name: "School building" })).toHaveValue("Riverside School");
     await expect(reloaded.getByRole("textbox", { name: "School class" })).toHaveValue("4A");
+    await expect(reloaded.getByRole("textbox", { name: "Main room" })).toHaveValue("21");
+    await expect(reloaded.getByRole("textbox", { name: "School subjects" })).toHaveValue("MNG\nFranzösisch");
     await expect(reloaded.getByRole("textbox", { name: "Role / relationship" })).toHaveValue("Daughter");
     await userEvent.click(reloaded.getByRole("switch", { name: "Child" }));
     await userEvent.click(reloaded.getByRole("button", { name: "Save member" }));

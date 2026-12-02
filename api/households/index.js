@@ -13,6 +13,8 @@ const normalizeMember = (member) => ({
   hatchParentingAway: member.hatchParentingAway === true,
   schoolBuilding: member.schoolBuilding ?? undefined,
   schoolClass: member.schoolClass ?? undefined,
+  schoolRoom: member.schoolRoom ?? undefined,
+  schoolSubjects: member.schoolSubjects ?? [],
   avatarColor: member.avatarColor,
   visibleInCalendar: member.visibleInCalendar,
   order: member.sortOrder,
@@ -151,6 +153,18 @@ const parseMemberSchoolText = (value, field, maxLength) => {
   return cleanOptionalText(value);
 };
 
+const parseMemberSchoolSubjects = (value) => {
+  if (value == null) return [];
+  if (!Array.isArray(value) || value.length > 20) {
+    throw new Error("member schoolSubjects is invalid; must contain at most 20 subjects");
+  }
+  const subjects = value.map((subject) => parseMemberSchoolText(subject, "schoolSubjects", 80));
+  if (subjects.some((subject) => !subject) || new Set(subjects.map((subject) => subject.toLocaleLowerCase())).size !== subjects.length) {
+    throw new Error("member schoolSubjects are invalid; values must be nonempty and unique");
+  }
+  return subjects;
+};
+
 const parseIncomingMembers = (members, existingMembers = []) => {
   if (!Array.isArray(members)) {
     return [];
@@ -182,6 +196,10 @@ const parseIncomingMembers = (members, existingMembers = []) => {
           ? existing?.schoolBuilding ?? null : parseMemberSchoolText(member.schoolBuilding, "schoolBuilding", 100),
         schoolClass: member.schoolClass === undefined
           ? existing?.schoolClass ?? null : parseMemberSchoolText(member.schoolClass, "schoolClass", 50),
+        schoolRoom: member.schoolRoom === undefined
+          ? existing?.schoolRoom ?? null : parseMemberSchoolText(member.schoolRoom, "schoolRoom", 50),
+        schoolSubjects: member.schoolSubjects === undefined
+          ? existing?.schoolSubjects ?? [] : parseMemberSchoolSubjects(member.schoolSubjects),
         avatarColor: cleanOptionalText(member.avatarColor) || "#3b82f6",
         visibleInCalendar: member.visibleInCalendar !== false,
         sortOrder: index,
@@ -679,7 +697,8 @@ module.exports = async function households(context, req) {
   } catch (error) {
     context.log.error("households handler failed", error);
     const message = error instanceof Error ? error.message : "Internal server error";
-    const status = error?.status === 409 || message.includes("stale household revision")
+    const assignedStudyTests = message.includes("household member has assigned study tests");
+    const status = assignedStudyTests || error?.status === 409 || message.includes("stale household revision")
       ? 409
       : message.includes("required")
       || message.includes("invalid")
@@ -694,7 +713,10 @@ module.exports = async function households(context, req) {
       : 500;
     context.res = {
       status,
-      body: status === 409 ? { error: "Household changed since it was loaded. Refresh and reapply your edit.", conflict: true } : { error: message },
+      body: assignedStudyTests
+        ? { error: "Reassign or delete this member's study tests before deleting the member.", conflict: true }
+        : status === 409 ? { error: "Household changed since it was loaded. Refresh and reapply your edit.", conflict: true }
+          : { error: message },
     };
   }
 };

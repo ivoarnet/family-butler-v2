@@ -8,6 +8,7 @@ import { ProfilePage } from "./pages/ProfilePage";
 import { ReportsPage } from "./pages/ReportsPage";
 import { GroceriesPage } from "./pages/GroceriesPage";
 import { TasksPage } from "./pages/TasksPage";
+import { StudyPlannerPage } from "./pages/StudyPlannerPage";
 import { GrocerySettingsPage } from "./pages/GrocerySettingsPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { createSupabaseClient, getBuildTimeSupabaseAuthConfig } from "./lib/supabaseClient";
@@ -50,6 +51,8 @@ const normalizeFamilyMembers = (members: FamilyMember[]): FamilyMember[] =>
       hatchParentingAway: member.hatchParentingAway === true,
       schoolBuilding: member.schoolBuilding?.trim() ?? "",
       schoolClass: member.schoolClass?.trim() ?? "",
+      schoolRoom: member.schoolRoom?.trim() ?? "",
+      schoolSubjects: Array.isArray(member.schoolSubjects) ? member.schoolSubjects : [],
       avatarColor: normalizeMemberColor(member.avatarColor),
     }));
 
@@ -759,7 +762,7 @@ export function App() {
     }
   };
 
-  const navigateTo = (nextPathname: "/" | "/profile" | "/settings" | "/reports" | "/groceries" | "/groceries/settings" | "/tasks") => {
+  const navigateTo = (nextPathname: "/" | "/profile" | "/settings" | "/reports" | "/groceries" | "/groceries/settings" | "/tasks" | "/study-planner") => {
     if (window.location.pathname === nextPathname) {
       return;
     }
@@ -997,7 +1000,8 @@ export function App() {
 
   const moduleNavigation = (
     <ModuleNavigation
-      activeId={pathname === "/tasks" ? "tasks" : pathname.startsWith("/groceries") ? "shop-cook" : pathname === "/" || pathname === "/settings" ? "family-calendar" : undefined}
+      activeId={pathname === "/tasks" ? "tasks" : pathname === "/study-planner" ? "study-planner"
+        : pathname.startsWith("/groceries") ? "shop-cook" : pathname === "/" || pathname === "/settings" ? "family-calendar" : undefined}
       onNavigate={(destination) => {
         if (destination.path) navigateTo(destination.path);
       }}
@@ -1071,6 +1075,12 @@ export function App() {
     </>
   ) : pathname === "/tasks" ? (
     <TasksPage householdId={activeHouseholdId!} householdName={householdData.householdName}
+      members={householdData.familyMembers} accessToken={authSession.access_token} moduleNavigation={moduleNavigation}
+      currentUserLabel={currentUserLabel} currentUserEmail={currentUserEmail}
+      currentUserInitials={currentUserInitials} currentUserAvatarUrl={currentUserAvatarUrl}
+      onOpenAccountSection={openSettingsSection} onSignOut={signOut} />
+  ) : pathname === "/study-planner" ? (
+    <StudyPlannerPage householdId={activeHouseholdId!} householdName={householdData.householdName}
       members={householdData.familyMembers} accessToken={authSession.access_token} moduleNavigation={moduleNavigation}
       currentUserLabel={currentUserLabel} currentUserEmail={currentUserEmail}
       currentUserInitials={currentUserInitials} currentUserAvatarUrl={currentUserAvatarUrl}

@@ -44,6 +44,8 @@ const buildMemberFormState = (member?: FamilyMember): MemberFormState => ({
   hatchParentingAway: member?.hatchParentingAway === true,
   schoolBuilding: member?.schoolBuilding ?? "",
   schoolClass: member?.schoolClass ?? "",
+  schoolRoom: member?.schoolRoom ?? "",
+  schoolSubjects: (member?.schoolSubjects ?? []).join("\n"),
   avatarColor: member?.avatarColor ? normalizeMemberColor(member.avatarColor) : DEFAULT_MEMBER_COLOR,
   visibleInCalendar: member?.visibleInCalendar ?? true,
 });
@@ -82,6 +84,8 @@ const normalizeFamilyMembers = (members: FamilyMember[]): FamilyMember[] =>
       hatchParentingAway: member.hatchParentingAway === true,
       schoolBuilding: member.schoolBuilding?.trim() ?? "",
       schoolClass: member.schoolClass?.trim() ?? "",
+      schoolRoom: member.schoolRoom?.trim() ?? "",
+      schoolSubjects: member.schoolSubjects ?? [],
       avatarColor: normalizeMemberColor(member.avatarColor),
     }));
 
@@ -286,6 +290,8 @@ export function SettingsPage({
       hatchParentingAway: false,
       schoolBuilding: "",
       schoolClass: "",
+      schoolRoom: "",
+      schoolSubjects: "",
       avatarColor: getBestAvailableColor(orderedMembers),
       visibleInCalendar: true,
     });
@@ -326,6 +332,8 @@ export function SettingsPage({
                 hatchParentingAway: memberFormState.hatchParentingAway,
                 schoolBuilding: memberFormState.schoolBuilding.trim(),
                 schoolClass: memberFormState.schoolClass.trim(),
+                schoolRoom: memberFormState.schoolRoom.trim(),
+                schoolSubjects: memberFormState.schoolSubjects.split("\n").map((subject) => subject.trim()).filter(Boolean),
                 avatarColor: memberFormState.avatarColor,
                 visibleInCalendar: memberFormState.visibleInCalendar,
               }
@@ -342,6 +350,8 @@ export function SettingsPage({
         hatchParentingAway: memberFormState.hatchParentingAway,
         schoolBuilding: memberFormState.schoolBuilding.trim(),
         schoolClass: memberFormState.schoolClass.trim(),
+        schoolRoom: memberFormState.schoolRoom.trim(),
+        schoolSubjects: memberFormState.schoolSubjects.split("\n").map((subject) => subject.trim()).filter(Boolean),
         avatarColor: memberFormState.avatarColor,
         visibleInCalendar: memberFormState.visibleInCalendar,
         order: members.length,
@@ -919,8 +929,8 @@ export function SettingsPage({
                         <span>
                           {member.firstName}
                           {member.role ? <small> · {member.role}</small> : null}
-                          {member.isChild === true ? <small> · Child{[member.schoolBuilding, member.schoolClass].filter(Boolean).length
-                            ? ` · ${[member.schoolBuilding, member.schoolClass].filter(Boolean).join(" · ")}` : ""}</small> : null}
+                          {member.isChild === true ? <small> · Child{[member.schoolBuilding, member.schoolClass, member.schoolRoom].filter(Boolean).length
+                            ? ` · ${[member.schoolBuilding, member.schoolClass, member.schoolRoom].filter(Boolean).join(" · ")}` : ""}</small> : null}
                         </span>
                       </div>
                     </td>
@@ -983,6 +993,8 @@ export function SettingsPage({
             onHatchParentingAwayChange={(value) => setMemberFormState((current) => ({ ...current, hatchParentingAway: value }))}
             onSchoolBuildingChange={(value) => setMemberFormState((current) => ({ ...current, schoolBuilding: value }))}
             onSchoolClassChange={(value) => setMemberFormState((current) => ({ ...current, schoolClass: value }))}
+            onSchoolRoomChange={(value) => setMemberFormState((current) => ({ ...current, schoolRoom: value }))}
+            onSchoolSubjectsChange={(value) => setMemberFormState((current) => ({ ...current, schoolSubjects: value }))}
             onAvatarColorChange={(value) => setMemberFormState((current) => ({ ...current, avatarColor: value }))}
             onVisibleInCalendarChange={(value) => setMemberFormState((current) => ({ ...current, visibleInCalendar: value }))}
           />

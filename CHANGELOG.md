@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Grouped Study Planner tests into side-by-side columns by assigned child, stacking the columns with child headings on narrow screens. Updated screenshot: [Study Planner member columns](https://github.com/user-attachments/assets/89114f1b-609f-4821-8186-04554ca1acbc).
+
+- Added the Study Planner module for child-specific tests, configured school-subject choices, learning objectives, later test-date announcements, and printable objective slips. Settings → Members now records school room and subjects as well as building/class. Rerun the member-details, core-entity, and Study Planner migrations; agent workflows remain planned. Updated screenshot: [selected child's objective slip](https://github.com/user-attachments/assets/7c71c622-5bd3-48ea-af21-675cd3f6859b).
+
+- Standardized action icon colors to use theme text tokens across light and dark modes. Updated screenshot: [Study Planner dark-mode actions](https://github.com/user-attachments/assets/3d8719da-22d2-4347-a5be-113121c8d8d1).
+
 - Changed shared childcare and parenting views from cards to accessible tables, and displayed care dates/times in Swiss format. Updated screenshot: [shared care table](https://github.com/user-attachments/assets/8deecb8e-b904-41a2-b9aa-f3b0e1c52a5c).
 
 - Added sharing for filtered resolved care, with provider-specific default notes and expiry tied to the selected end date. Shared views include only future occurrences in the chosen provider/date range. Updated screenshot: [resolved-care sharing](https://github.com/user-attachments/assets/3492a969-bb27-44cd-b04e-68dfb6212a38).

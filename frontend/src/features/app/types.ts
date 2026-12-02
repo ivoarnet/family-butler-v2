@@ -25,6 +25,8 @@ export interface MemberFormState {
   hatchParentingAway: boolean;
   schoolBuilding: string;
   schoolClass: string;
+  schoolRoom: string;
+  schoolSubjects: string;
   avatarColor: MemberAvatarColor;
   visibleInCalendar: boolean;
 }

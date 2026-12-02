@@ -12,6 +12,8 @@ const MemberDialogStory = ({ editing = false, child = false }: { editing?: boole
     hatchParentingAway: child,
     schoolBuilding: child ? "Sagenhof" : "",
     schoolClass: child ? "5f" : "",
+    schoolRoom: child ? "20" : "",
+    schoolSubjects: child ? "MNG\nMathe\nFranzösisch\nEnglisch" : "",
     avatarColor: MEMBER_COLORS[0],
     visibleInCalendar: true,
   });
@@ -30,6 +32,8 @@ const MemberDialogStory = ({ editing = false, child = false }: { editing?: boole
       onHatchParentingAwayChange={(value) => setFormState((current) => ({ ...current, hatchParentingAway: value }))}
       onSchoolBuildingChange={(value) => setFormState((current) => ({ ...current, schoolBuilding: value }))}
       onSchoolClassChange={(value) => setFormState((current) => ({ ...current, schoolClass: value }))}
+      onSchoolRoomChange={(value) => setFormState((current) => ({ ...current, schoolRoom: value }))}
+      onSchoolSubjectsChange={(value) => setFormState((current) => ({ ...current, schoolSubjects: value }))}
       onAvatarColorChange={(value) => setFormState((current) => ({ ...current, avatarColor: value }))}
       onVisibleInCalendarChange={(value) => setFormState((current) => ({ ...current, visibleInCalendar: value }))}
     />
@@ -88,6 +92,8 @@ export const ChildMemberDetails: Story = {
     await expect(dialog.getByRole("switch", { name: /Hatch background/ })).toBeChecked();
     await expect(dialog.getByRole("textbox", { name: "School building" })).toHaveValue("Sagenhof");
     await expect(dialog.getByRole("textbox", { name: "School class" })).toHaveValue("5f");
+    await expect(dialog.getByRole("textbox", { name: "Main room" })).toHaveValue("20");
+    await expect(dialog.getByRole("textbox", { name: "School subjects" })).toHaveValue("MNG\nMathe\nFranzösisch\nEnglisch");
     const colorInput = dialog.getByLabelText("Avatar color color wheel");
     await expect(colorInput).toHaveValue("#3b82f6");
     await expect(dialog.queryByRole("textbox", { name: "Avatar color hex value" })).toBeNull();
