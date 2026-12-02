@@ -314,7 +314,9 @@ test("SWA API remains HTTP-only and the optional timer package contains its shar
   const apiPackage = JSON.parse(readFileSync(path.join(__dirname, "package.json"), "utf8"));
   const apiLock = JSON.parse(readFileSync(path.join(__dirname, "package-lock.json"), "utf8"));
   const rootLock = JSON.parse(readFileSync(path.join(root, "package-lock.json"), "utf8"));
+  const swaConfig = JSON.parse(readFileSync(path.join(root, "frontend/public/staticwebapp.config.json"), "utf8"));
   assert.deepEqual(apiPackage.engines, { node: "20.x" });
+  assert.equal(swaConfig.platform.apiRuntime, "node:20");
   assert.deepEqual(apiLock.packages[""].dependencies, apiPackage.dependencies);
   assert.deepEqual(apiLock.packages[""].engines, apiPackage.engines);
   assert.deepEqual(rootLock.packages.api.engines, apiPackage.engines);
